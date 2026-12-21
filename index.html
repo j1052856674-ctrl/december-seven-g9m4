@@ -26,7 +26,7 @@ canvas{display:block;width:min(100vw,55.5556dvh);height:min(100dvh,180vw);cursor
 (()=>{
 const cv=document.getElementById('c'),c=cv.getContext('2d'),muteBtn=document.getElementById('muteBtn')
 const {sin,cos,PI,min,max,hypot,exp,abs}=Math
-const LIGHT='#fff2cf',GOLD='#ffb44e',AMBER='#ff812e',BGM_SRC=''
+const LIGHT='#fff2cf',GOLD='#ffb44e',AMBER='#ff812e',BGM_SRC='./wdyd.mp3'
 const FONT_ZH='"WinterZH","Songti SC","Noto Serif SC","STSong",serif'
 const FONT_EN='"WinterEN","Cormorant Garamond",Georgia,serif'
 const IS_MOB=matchMedia('(pointer:coarse)').matches||innerWidth<=600
@@ -179,7 +179,7 @@ function startMusic(){
   muteBtn.classList.add('on')
   if(BGM_SRC){
     if(!bgm){bgm=new Audio(BGM_SRC);bgm.loop=true;bgm.volume=.75}
-    bgm.play().catch(()=>{});return
+    bgm.play().catch(()=>{})
   }
   try{
     const AC=window.AudioContext||window.webkitAudioContext
@@ -190,12 +190,15 @@ function startMusic(){
       masterGain.connect(lp);lp.connect(actx.destination)
     }
     if(actx.state==='suspended')actx.resume()
-    if(!musicTimer){stepIdx=0;scheduleNote()}
+    if(!BGM_SRC&&!musicTimer){stepIdx=0;scheduleNote()}
   }catch(_){}
 }
 muteBtn.addEventListener('click',e=>{
   e.stopPropagation();muted=!muted;muteBtn.classList.toggle('muted',muted)
-  if(bgm)bgm.muted=muted
+  if(bgm){
+    bgm.muted=muted
+    if(!muted&&bgm.paused)bgm.play().catch(()=>{})
+  }
   if(masterGain&&actx)masterGain.gain.setTargetAtTime(muted?0:.85,actx.currentTime,.08)
 })
 
@@ -230,7 +233,10 @@ function triggerStar(idx){
   if(s.isTop){playBell(1318.5,.06,2.6,.12);treeWave=0;spawnTopPuffs()}
 }
 
-cv.addEventListener('click',()=>{if(actx&&actx.state==='suspended')actx.resume()})
+cv.addEventListener('click',()=>{
+  if(actx&&actx.state==='suspended')actx.resume()
+  if(bgm&&bgm.paused&&!muted)bgm.play().catch(()=>{})
+})
 cv.addEventListener('pointerdown',e=>{
   if(state==='waiting'){openExperience();return}
   dragging=true;moved=0;px=e.clientX;py=e.clientY;pointerId=e.pointerId
