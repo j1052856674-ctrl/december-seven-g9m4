@@ -8,19 +8,42 @@
 <title>圣诞快乐</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2302090e'/%3E%3Cpath d='M32 8l5 19 19 5-19 5-5 19-5-19-19-5 19-5z' fill='%23fff2cf'/%3E%3C/svg%3E">
 <style>
+@font-face{font-family:'WinterZH';src:url('./fonts/zh-serif.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'WinterEN';src:url('./fonts/en-italic.woff2') format('woff2');font-weight:500;font-style:italic;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02090e;display:grid;place-items:center}
 canvas{display:block;width:min(100vw,55.5556dvh);height:min(100dvh,180vw);cursor:pointer;touch-action:none;box-shadow:0 0 80px #0008;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent)}
+#muteBtn{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,242,207,.08);color:#fff2cf;display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s ease;padding:0}
+#muteBtn.on{opacity:.5;pointer-events:auto}
+#muteBtn.muted{opacity:.26}
 @media (max-width:600px){canvas{box-shadow:none}}
 </style>
 </head>
 <body>
 <canvas id="c" width="900" height="1620" tabindex="0" aria-label="圣诞快乐"></canvas>
+<button id="muteBtn" type="button" aria-label="音乐开关"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.8a9 9 0 0 1 0 12.4"/></svg></button>
 <script>
 (()=>{
-const cv=document.getElementById('c'),c=cv.getContext('2d'),{sin,cos,PI,min,max,hypot,exp,abs}=Math
+const cv=document.getElementById('c'),c=cv.getContext('2d'),muteBtn=document.getElementById('muteBtn')
+const {sin,cos,PI,min,max,hypot,exp,abs}=Math
 const LIGHT='#fff2cf',GOLD='#ffb44e',AMBER='#ff812e',BGM_SRC=''
+const FONT_ZH='"WinterZH","Songti SC","Noto Serif SC","STSong",serif'
+const FONT_EN='"WinterEN","Cormorant Garamond",Georgia,serif'
+const IS_MOB=matchMedia('(pointer:coarse)').matches||innerWidth<=600
+if(document.fonts){document.fonts.load(`32px ${FONT_ZH}`);document.fonts.load(`italic 500 22px ${FONT_EN}`)}
 let seed=20261225
+function drawText(txt,cx,cy,gap=0){
+  if(!gap){c.fillText(txt,cx,cy);return}
+  const chars=[...txt],ws=chars.map(ch=>c.measureText(ch).width)
+  let total=ws.reduce((a,b)=>a+b,0)+gap*(chars.length-1),x=cx-total/2
+  const prev=c.textAlign;c.textAlign='left'
+  for(let i=0;i<chars.length;i++){c.fillText(chars[i],x,cy);x+=ws[i]+gap}
+  c.textAlign=prev
+}
+function measureSpaced(txt,gap=0){
+  if(!gap)return c.measureText(txt).width
+  const chars=[...txt];return chars.reduce((s,ch)=>s+c.measureText(ch).width,0)+gap*(chars.length-1)
+}
 const R=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 const ease=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
 const easeBack=x=>{x=max(0,min(1,x));const k=1.70158;return 1+(k+1)*(x-1)**3+k*(x-1)**2}
@@ -81,13 +104,12 @@ function gGlow(g,x,y,r,col,a=1){
 const sky=makeSprite(450,810,g=>{
   g.fillStyle='#02090e';g.fillRect(0,0,450,810)
   gGlow(g,210,411,470,'#15514c',.63);gGlow(g,225,598,260,'#996538',.23)
-  for(let i=0;i<1150;i++)gDot(g,R()*450,R()*810,.15+R()**4*.76,LIGHT,.12+R()*.58)
-  for(let i=0;i<60000;i++)gDot(g,R()*450,R()*810,.38,LIGHT,R()*.045)
+  for(let i=0;i<1350;i++)gDot(g,R()*450,R()*810,.16+R()**4*.8,LIGHT,.14+R()*.58)
   g.save();g.translate(225,665);g.scale(1,.14);gGlow(g,0,0,226,GOLD,.5);g.restore()
-  for(let i=0;i<2300;i++){const y=R()**2*95;gDot(g,R()*450,654+y,.2+R()**4,GOLD,R()*.67*(1-y/95))}
+  for(let i=0;i<1800;i++){const y=R()**2*95;gDot(g,R()*450,654+y,.22+R()**4,GOLD,R()*.67*(1-y/95))}
 })
-const sparks=[GOLD,'#fff0be',AMBER].map(col=>makeSprite(32,32,g=>{
-  gGlow(g,16,16,16,col,.68);gDot(g,16,16,2.2,col);gDot(g,16,16,1.28,'#fffbed')
+const sparks=[GOLD,'#fff0be',AMBER].map(col=>makeSprite(24,24,g=>{
+  gGlow(g,12,12,12,col,.7);gDot(g,12,12,1.8,col);gDot(g,12,12,1.05,'#fffbed')
 }))
 const puff=makeSprite(60,60,g=>{
   g.save();g.translate(30,30)
@@ -100,11 +122,12 @@ const puff=makeSprite(60,60,g=>{
   gGlow(g,0,-5,20,GOLD,.38);g.restore()
 })
 
-const points=Array.from({length:8700},(_,i)=>{
-  const ribbon=i<1800,u=R()**.68
+const pCount=IS_MOB?4800:8700,pBoost=IS_MOB?1.16:1
+const points=Array.from({length:pCount},(_,i)=>{
+  const ribbon=i<pCount*.21,u=R()**.68
   const a=ribbon?u*31.416+R()*.08:R()*6.283
   const r=u**.88*(ribbon?171:154*(.46+.54*Math.sqrt(R()))*(.8+.2*((u*11)%1)))
-  return {u,a,r,y:226+435*u+u*(ribbon?R()*5:R()*14-9),p:R()*6.283,size:ribbon?2+R()*6:2+R()**5*15,kind:ribbon?1:R()<.55?0:R()<.65?1:2,delay:.23+2.85*(1-u)+R()*1.25,x:R()*600-300,z:R()*480-240}
+  return {u,a,r,y:226+435*u+u*(ribbon?R()*5:R()*14-9),p:R()*6.283,size:(ribbon?2+R()*6:2+R()**5*15)*pBoost,kind:ribbon?1:R()<.55?0:R()<.65?1:2,delay:.23+2.85*(1-u)+R()*1.25,x:R()*600-300,z:R()*480-240}
 })
 const snow=Array.from({length:220},()=>[R()*450,R()*810,R(),R()*6.283])
 wishStars=[
@@ -117,9 +140,64 @@ wishStars=[
   {u:.88,a:5.35,phase:5.9,msg:`${PRE}记得好好吃饭`,x:0,y:0,scale:1,depth:0,pulse:0}
 ]
 
-let state='waiting',t0=performance.now(),playStart=0,lastNow=t0,rot=0,dragVel=0
+let state='waiting',lastNow=performance.now(),waitT=0,animT=0,rot=0,dragVel=0
 let activePop=null,treeWave=-1,bursts=[],ripples=[],extraPuffs=[],bgm=null
 let dragging=false,moved=0,px=0,py=0,pointerId=null
+let actx=null,masterGain=null,muted=false,musicTimer=null,stepIdx=0
+
+const MELODY=[
+  [523.25,1.2],[659.25,1.2],[783.99,1.6],[698.46,1.2],[659.25,1.6],[587.33,2.2],
+  [523.25,1.2],[587.33,1.2],[659.25,1.6],[587.33,1.2],[523.25,1.6],[440.00,2.2],
+  [466.16,1.2],[523.25,1.2],[587.33,1.6],[698.46,1.2],[659.25,1.6],[523.25,2.2],
+  [440.00,1.2],[523.25,1.2],[587.33,1.6],[523.25,1.2],[466.16,1.6],[392.00,2.4]
+]
+const BASS=[174.61,146.83,233.08,130.81]
+function playBell(freq,vol=.09,dur=2.4,delay=0){
+  if(!actx||!masterGain||muted)return
+  const t=actx.currentTime+delay
+  const o1=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain()
+  o1.type='sine';o1.frequency.setValueAtTime(freq,t)
+  o2.type='triangle';o2.frequency.setValueAtTime(freq*2,t)
+  const g2=actx.createGain();g2.gain.setValueAtTime(.14,t)
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.025)
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur)
+  o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(masterGain)
+  o1.start(t);o2.start(t);o1.stop(t+dur+.05);o2.stop(t+dur+.05)
+}
+function scheduleNote(){
+  if(state!=='playing'||!actx)return
+  const [f,beats]=MELODY[stepIdx%MELODY.length]
+  playBell(f,.075,2.6,0)
+  if(stepIdx%6===0){
+    const bf=BASS[Math.floor(stepIdx/6)%BASS.length]
+    playBell(bf,.045,4.2,0);playBell(bf*1.5,.03,3.6,.08)
+  }
+  stepIdx++
+  musicTimer=setTimeout(scheduleNote,beats*520)
+}
+function startMusic(){
+  muteBtn.classList.add('on')
+  if(BGM_SRC){
+    if(!bgm){bgm=new Audio(BGM_SRC);bgm.loop=true;bgm.volume=.75}
+    bgm.play().catch(()=>{});return
+  }
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext
+    if(!AC)return
+    if(!actx){
+      actx=new AC();masterGain=actx.createGain();masterGain.gain.value=.85
+      const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600
+      masterGain.connect(lp);lp.connect(actx.destination)
+    }
+    if(actx.state==='suspended')actx.resume()
+    if(!musicTimer){stepIdx=0;scheduleNote()}
+  }catch(_){}
+}
+muteBtn.addEventListener('click',e=>{
+  e.stopPropagation();muted=!muted;muteBtn.classList.toggle('muted',muted)
+  if(bgm)bgm.muted=muted
+  if(masterGain&&actx)masterGain.gain.setTargetAtTime(muted?0:.85,actx.currentTime,.08)
+})
 
 function spawnBurst(x,y,n,spd=1){
   for(let i=0;i<n;i++){
@@ -134,20 +212,22 @@ function spawnTopPuffs(){
 }
 function openExperience(){
   if(state!=='waiting')return
-  state='playing';playStart=performance.now();rot=0;dragVel=0
+  state='playing';animT=0;rot=0;dragVel=0;lastNow=performance.now()
   spawnBurst(225,395,28,1.15)
-  if(BGM_SRC&&!bgm){bgm=new Audio(BGM_SRC);bgm.loop=true;bgm.play().catch(()=>{})}
+  startMusic()
 }
 function toLogical(clientX,clientY){
   const rect=cv.getBoundingClientRect()
   return {x:(clientX-rect.left)/rect.width*450,y:(clientY-rect.top)/rect.height*810,cssScale:450/rect.width}
 }
+const CHIMES=[1046.5,698.46,783.99,880,1046.5,1174.66,1318.5]
 function triggerStar(idx){
   const s=wishStars[idx]
   s.pulse=1
   activePop={idx,msg:s.msg,x:s.x,y:s.y,isTop:!!s.isTop,age:0,dur:4.7}
   spawnBurst(s.x,s.y,s.isTop?36:24,s.isTop?1.25:1)
-  if(s.isTop){treeWave=0;spawnTopPuffs()}
+  playBell(CHIMES[idx%CHIMES.length],s.isTop?.1:.07,2.1,0)
+  if(s.isTop){playBell(1318.5,.06,2.6,.12);treeWave=0;spawnTopPuffs()}
 }
 
 cv.addEventListener('pointerdown',e=>{
@@ -164,8 +244,7 @@ cv.addEventListener('pointermove',e=>{
 function endPointer(e){
   if(!dragging||e.pointerId!==pointerId)return
   dragging=false;pointerId=null
-  const t=(performance.now()-playStart)/1000
-  if(moved<=10&&t>=5.2){
+  if(moved<=10&&animT>=5.2){
     const {x,y,cssScale}=toLogical(e.clientX,e.clientY)
     const hitR=max(28,24*cssScale)
     let best=-1,bestScore=1e9
@@ -182,7 +261,7 @@ cv.addEventListener('pointercancel',()=>{dragging=false;pointerId=null})
 addEventListener('keydown',e=>{
   if(e.key==='Enter'||e.key===' '){
     if(state==='waiting')openExperience()
-    else if((performance.now()-playStart)/1000>=5.2)triggerStar(0)
+    else if(animT>=5.2)triggerStar(0)
   }
 })
 
@@ -216,8 +295,8 @@ function drawPop(dt){
   const pop=easeBack(min(1,max(0,(a-.16)/.58)))
   const label=`✧ ${activePop.msg} ✧`
   c.save();c.globalCompositeOperation='source-over'
-  c.font=activePop.isTop?'500 20px STKaiti,KaiTi,Songti SC,SimSun,serif':'18px STKaiti,KaiTi,Songti SC,SimSun,serif'
-  const w=c.measureText(label).width,half=w/2
+  c.font=activePop.isTop?`400 19px ${FONT_ZH}`:`400 17.5px ${FONT_ZH}`
+  const gap=1.3,w=measureSpaced(label,gap),half=w/2
   const tx=max(half+18,min(450-half-18,activePop.x))
   const driftOut=ease((a-3.65)/.95)*14
   const baseY=activePop.isTop?activePop.y+52:max(198,activePop.y-36)
@@ -232,30 +311,30 @@ function drawPop(dt){
   c.globalCompositeOperation='lighter';glow(0,-2,half*.65+26,GOLD,.22*alpha)
   c.globalCompositeOperation='source-over';c.textAlign='center';c.textBaseline='middle'
   c.fillStyle=LIGHT;c.shadowColor=GOLD;c.shadowBlur=11;c.globalAlpha=alpha
-  c.fillText(label,0,0);c.shadowBlur=0;c.restore()
+  drawText(label,0,0,gap);c.shadowBlur=0;c.restore()
 }
 
 function loop(now){
   const dt=min(.05,max(.001,(now-lastNow)/1000));lastNow=now
-  const wt=(now-t0)/1000
+  if(state==='waiting')waitT+=dt;else animT+=dt
+  const flowT=state==='waiting'?waitT:animT
   c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(sky,0,0,450,810)
   c.globalCompositeOperation='lighter'
-  const flowT=state==='waiting'?wt:(now-playStart)/1000
   for(const [x,y,s,a] of snow){
     const X=x+14*sin(flowT*.36+a),Y=(y+flowT*(5+s*21))%860-25
     if(s>.94){c.save();c.translate(X,Y);c.rotate(.7*sin(flowT*.6+a));const d=28+46*(s-.94)/.06;c.globalAlpha=.81;c.drawImage(puff,-d/2,-d/2,d,d);c.restore()}
     else dot(X,Y,.3+s**5*1.55,LIGHT,.38+.28*sin(a+flowT))
   }
   if(state==='waiting'){
-    const pulse=.5+.5*sin(wt*2.1)
+    const pulse=.5+.5*sin(waitT*2.1)
     glow(225,395,72+pulse*26,GOLD,.38+pulse*.24)
     starShape(225,395,18+pulse*4,GOLD,.92)
     c.save();c.globalCompositeOperation='source-over';c.textAlign='center';c.fillStyle=LIGHT;c.shadowColor=GOLD;c.shadowBlur=10
-    c.font='18px STKaiti,KaiTi,Songti SC,SimSun,serif';c.globalAlpha=.56+.36*pulse;c.fillText('轻触开启',225,466)
+    c.font=`400 17px ${FONT_ZH}`;c.globalAlpha=.56+.36*pulse;drawText('轻触开启',225,466,4.5)
     c.shadowBlur=0;c.restore()
     requestAnimationFrame(loop);return
   }
-  const t=(now-playStart)/1000
+  const t=animT
   if(!dragging){rot+=dt*(.23+dragVel);dragVel*=exp(-dt*4.2)}
   if(treeWave>=0){treeWave+=dt;if(treeWave>1.9)treeWave=-1}
   const hero=ease((t-.15)/3.8)
@@ -297,8 +376,8 @@ function loop(now){
   drawFx(dt)
   c.globalCompositeOperation='source-over';c.textAlign='center';c.fillStyle=LIGHT;c.shadowColor=GOLD;c.shadowBlur=9
   const titleA=ease((t-5.15)/1.55)
-  c.font='32px STKaiti,KaiTi,Songti SC,SimSun,serif';c.globalAlpha=titleA;c.fillText(TITLE,225,121+10*(1-titleA))
-  c.globalAlpha=ease((t-5.95)/1.32);c.font='italic 22px Georgia,serif';c.fillText('Merry Christmas',225,158);c.shadowBlur=0
+  c.font=`400 30px ${FONT_ZH}`;c.globalAlpha=titleA;drawText(TITLE,225,120+10*(1-titleA),2.8)
+  c.globalAlpha=ease((t-5.95)/1.32);c.font=`italic 500 23px ${FONT_EN}`;drawText('Merry Christmas',225,158,1.8);c.shadowBlur=0
   drawPop(dt)
   requestAnimationFrame(loop)
 }
