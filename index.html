@@ -8,8 +8,8 @@
 <title>圣诞快乐</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2302090e'/%3E%3Cpath d='M32 8l5 19 19 5-19 5-5 19-5-19-19-5 19-5z' fill='%23fff2cf'/%3E%3C/svg%3E">
 <style>
-@font-face{font-family:'WinterZH';src:url('./fonts/zh-serif.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'WinterEN';src:url('./fonts/en-italic.woff2') format('woff2');font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:'WinterZH';src:url('./fonts/zhi-mang-xing.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'WinterEN';src:url('./fonts/great-vibes.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02090e;display:grid;place-items:center}
 canvas{display:block;width:min(100vw,55.5556dvh);height:min(100dvh,180vw);cursor:pointer;touch-action:none;box-shadow:0 0 80px #0008;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent)}
@@ -30,15 +30,23 @@ const LIGHT='#fff2cf',GOLD='#ffb44e',AMBER='#ff812e',BGM_SRC='./wdyd.mp3'
 const FONT_ZH='"WinterZH","Songti SC","Noto Serif SC","STSong",serif'
 const FONT_EN='"WinterEN","Cormorant Garamond",Georgia,serif'
 const IS_MOB=matchMedia('(pointer:coarse)').matches||innerWidth<=600
-if(document.fonts){document.fonts.load(`32px ${FONT_ZH}`);document.fonts.load(`italic 500 22px ${FONT_EN}`)}
+if(document.fonts){
+  document.fonts.load(`400 37px ${FONT_ZH}`,'轻触开启圣诞快乐').catch(()=>{})
+  document.fonts.load(`400 27px ${FONT_EN}`,'Merry Christmas').catch(()=>{})
+}
 let seed=20261225
 function drawText(txt,cx,cy,gap=0){
   if(!gap){c.fillText(txt,cx,cy);return}
   const chars=[...txt],ws=chars.map(ch=>c.measureText(ch).width)
   let total=ws.reduce((a,b)=>a+b,0)+gap*(chars.length-1),x=cx-total/2
+  if(total>414){
+    c.save();c.translate(cx,cy);c.scale(414/total,414/total)
+    x=-total/2;cy=0
+  }
   const prev=c.textAlign;c.textAlign='left'
   for(let i=0;i<chars.length;i++){c.fillText(chars[i],x,cy);x+=ws[i]+gap}
   c.textAlign=prev
+  if(total>414)c.restore()
 }
 function measureSpaced(txt,gap=0){
   if(!gap)return c.measureText(txt).width
@@ -302,8 +310,8 @@ function drawPop(dt){
   const pop=easeBack(min(1,max(0,(a-.16)/.58)))
   const label=`✧ ${activePop.msg} ✧`
   c.save();c.globalCompositeOperation='source-over'
-  c.font=activePop.isTop?`400 19px ${FONT_ZH}`:`400 17.5px ${FONT_ZH}`
-  const gap=1.3,w=measureSpaced(label,gap),half=w/2
+  c.font=activePop.isTop?`400 24px ${FONT_ZH}`:`400 21px ${FONT_ZH}`
+  const gap=1.3,w=min(414,measureSpaced(label,gap)),half=w/2
   const tx=max(half+18,min(450-half-18,activePop.x))
   const driftOut=ease((a-3.65)/.95)*14
   const baseY=activePop.isTop?activePop.y+52:max(198,activePop.y-36)
@@ -317,7 +325,7 @@ function drawPop(dt){
   c.fillStyle=bg;c.globalAlpha=1;c.beginPath();c.arc(0,-4,rad,0,PI*2);c.fill();c.restore()
   c.globalCompositeOperation='lighter';glow(0,-2,half*.65+26,GOLD,.22*alpha)
   c.globalCompositeOperation='source-over';c.textAlign='center';c.textBaseline='middle'
-  c.fillStyle=LIGHT;c.shadowColor=`rgba(255,180,78,${alpha})`;c.shadowBlur=11;c.globalAlpha=alpha
+  c.fillStyle=LIGHT;c.shadowColor=`rgba(255,180,78,${alpha})`;c.shadowBlur=7;c.globalAlpha=alpha
   drawText(label,0,0,gap);c.shadowBlur=0;c.restore()
 }
 
@@ -337,7 +345,7 @@ function loop(now){
     glow(225,395,72+pulse*26,GOLD,.38+pulse*.24)
     starShape(225,395,18+pulse*4,GOLD,.92)
     c.save();c.globalCompositeOperation='source-over';c.textAlign='center';c.fillStyle=LIGHT;c.shadowColor=GOLD;c.shadowBlur=10
-    c.font=`400 17px ${FONT_ZH}`;c.globalAlpha=.56+.36*pulse;drawText('轻触开启',225,466,4.5)
+    c.font=`400 20px ${FONT_ZH}`;c.globalAlpha=.56+.36*pulse;drawText('轻触开启',225,466,4.5)
     c.shadowBlur=0;c.restore()
     requestAnimationFrame(loop);return
   }
@@ -383,9 +391,9 @@ function loop(now){
   drawFx(dt)
   const titleA=ease((t-5.15)/1.55),subA=ease((t-5.95)/1.32)
   if(titleA>.005){
-    c.globalCompositeOperation='source-over';c.textAlign='center';c.fillStyle=LIGHT;c.shadowBlur=9
-    c.shadowColor=`rgba(255,180,78,${titleA})`;c.font=`400 30px ${FONT_ZH}`;c.globalAlpha=titleA;drawText(TITLE,225,120+10*(1-titleA),2.8)
-    if(subA>.005){c.shadowColor=`rgba(255,180,78,${subA})`;c.globalAlpha=subA;c.font=`italic 500 23px ${FONT_EN}`;drawText('Merry Christmas',225,158,1.8)}
+    c.globalCompositeOperation='source-over';c.textAlign='center';c.fillStyle=LIGHT;c.shadowBlur=6
+    c.shadowColor=`rgba(255,180,78,${titleA})`;c.font=`400 37px ${FONT_ZH}`;c.globalAlpha=titleA;drawText(TITLE,225,120+10*(1-titleA),1.5)
+    if(subA>.005){c.shadowColor=`rgba(255,180,78,${subA})`;c.globalAlpha=subA;c.font=`400 27px ${FONT_EN}`;drawText('Merry Christmas',225,163)}
     c.shadowBlur=0
   }
   drawPop(dt)
