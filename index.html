@@ -230,6 +230,7 @@ function triggerStar(idx){
   if(s.isTop){playBell(1318.5,.06,2.6,.12);treeWave=0;spawnTopPuffs()}
 }
 
+cv.addEventListener('click',()=>{if(actx&&actx.state==='suspended')actx.resume()})
 cv.addEventListener('pointerdown',e=>{
   if(state==='waiting'){openExperience();return}
   dragging=true;moved=0;px=e.clientX;py=e.clientY;pointerId=e.pointerId
@@ -310,7 +311,7 @@ function drawPop(dt){
   c.fillStyle=bg;c.globalAlpha=1;c.beginPath();c.arc(0,-4,rad,0,PI*2);c.fill();c.restore()
   c.globalCompositeOperation='lighter';glow(0,-2,half*.65+26,GOLD,.22*alpha)
   c.globalCompositeOperation='source-over';c.textAlign='center';c.textBaseline='middle'
-  c.fillStyle=LIGHT;c.shadowColor=GOLD;c.shadowBlur=11;c.globalAlpha=alpha
+  c.fillStyle=LIGHT;c.shadowColor=`rgba(255,180,78,${alpha})`;c.shadowBlur=11;c.globalAlpha=alpha
   drawText(label,0,0,gap);c.shadowBlur=0;c.restore()
 }
 
@@ -374,10 +375,13 @@ function loop(now){
     }
   }
   drawFx(dt)
-  c.globalCompositeOperation='source-over';c.textAlign='center';c.fillStyle=LIGHT;c.shadowColor=GOLD;c.shadowBlur=9
-  const titleA=ease((t-5.15)/1.55)
-  c.font=`400 30px ${FONT_ZH}`;c.globalAlpha=titleA;drawText(TITLE,225,120+10*(1-titleA),2.8)
-  c.globalAlpha=ease((t-5.95)/1.32);c.font=`italic 500 23px ${FONT_EN}`;drawText('Merry Christmas',225,158,1.8);c.shadowBlur=0
+  const titleA=ease((t-5.15)/1.55),subA=ease((t-5.95)/1.32)
+  if(titleA>.005){
+    c.globalCompositeOperation='source-over';c.textAlign='center';c.fillStyle=LIGHT;c.shadowBlur=9
+    c.shadowColor=`rgba(255,180,78,${titleA})`;c.font=`400 30px ${FONT_ZH}`;c.globalAlpha=titleA;drawText(TITLE,225,120+10*(1-titleA),2.8)
+    if(subA>.005){c.shadowColor=`rgba(255,180,78,${subA})`;c.globalAlpha=subA;c.font=`italic 500 23px ${FONT_EN}`;drawText('Merry Christmas',225,158,1.8)}
+    c.shadowBlur=0
+  }
   drawPop(dt)
   requestAnimationFrame(loop)
 }
