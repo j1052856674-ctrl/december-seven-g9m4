@@ -29,6 +29,17 @@ button:focus-visible,canvas:focus-visible{outline:1px solid #ffeaca;outline-offs
 @keyframes appear{from{opacity:0}}
 #open{touch-action:none;cursor:grab}
 #open:active{cursor:grabbing}
+#intro{position:absolute;left:0;right:0;top:70%;transform:translateY(-50%);text-align:center;pointer-events:none;z-index:2;opacity:1;animation:introIn 1.3s ease backwards;transition:opacity .75s ease,transform .75s ease,filter .75s ease}
+#intro.gone{animation:none;opacity:0;transform:translateY(-50%) scale(1.045);filter:blur(4px)}
+#intro.gone .en,#intro.gone .hint{animation:none;opacity:0}
+#intro .en{display:block;font:normal clamp(34px,10.2vw,46px)/1.14 WinterEN,Georgia,serif;color:#f5dfc0;letter-spacing:.035em;text-shadow:0 2px 22px #f6ca8c52,0 1px 10px #040b18cc;animation:introFloat 4.2s ease-in-out infinite alternate}
+#intro .hint{display:inline-flex;align-items:center;gap:.68em;margin-top:9px;font:normal 12px/1.2 "Microsoft YaHei",-apple-system,sans-serif;letter-spacing:.28em;padding-left:.28em;color:#e6cfa8b0;text-shadow:0 1px 8px #040b18cc;animation:hintPulse 3.2s ease-in-out infinite alternate}
+#intro .hint::before,#intro .hint::after{content:"";width:18px;height:1px;background:linear-gradient(90deg,transparent,#e6cfa875)}
+#intro .hint::after{background:linear-gradient(90deg,#e6cfa875,transparent)}
+@keyframes introIn{from{opacity:0;transform:translateY(calc(-50% + 10px))}to{opacity:1;transform:translateY(-50%)}}
+@keyframes introFloat{from{opacity:.82;transform:translateY(0)}to{opacity:1;transform:translateY(-3px)}}
+@keyframes hintPulse{from{opacity:.52}to{opacity:.92}}
+@media(max-height:580px){#intro{top:74%}}
 /* A keepsake appears from the touched star. Both faces share a single 3D transform. */
 #deck{position:fixed;inset:0;width:100%;height:100%;max-height:none;max-width:none;margin:0;border:0;padding:0;overflow:hidden;background:transparent;color:#f7e2c5;touch-action:manipulation;isolation:isolate}
 #deck::backdrop{background:#010513a8;animation:dusk .38s both}
@@ -85,6 +96,7 @@ button:focus-visible,canvas:focus-visible{outline:1px solid #ffeaca;outline-offs
 <canvas id="sky" role="img" aria-label="星河"></canvas>
 <canvas id="c" tabindex="-1" aria-label="圣诞树"></canvas>
 <button id="open" aria-label="&#28857;&#20142;&#26143;&#26680;"></button>
+<div id="intro" hidden aria-hidden="true"><span class="en">For You</span><span class="hint">轻触星核</span></div>
 <div id="actions" hidden>
 <button id="replay" aria-label="重新播放" title="重新播放"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.3 9.5A8.4 8.4 0 1 1 4 15"/></svg></button>
 <button id="mute" aria-label="音乐和音效开关" title="音乐和音效开关" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4Z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.8a9 9 0 0 1 0 12.4"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
@@ -172,6 +184,7 @@ function star(x,y,r,k=1,col=1,a=0){
   sparkle(c,x,y,r,'#fff9dc',k,a,8)
 }
 let style=0,browsing=true,now=0,t=-1,elapsed=0,last=0,start=0,angle=0,spin=0,pressed=null,started=false
+const OPEN_SLOW=1.45,OPEN_END=6.4
 let goTime=6.36,free=false,hit=null,fire=-30,finalAt=Infinity,seen=new Set(),hintAt=-1
 const status=$('words'),startButton=$('open')
 let scene=2,impact=1,az=0,alt=0,aim=0,tilt=0,drifter=null,ignoreOpen=0,travel=0
@@ -202,12 +215,12 @@ const disks=(()=>{
 })()
 let lastPose,driftClock=0
 function orbitState(time,opening){
-  const u=max(0,opening),phase=smooth(.38,1.6,u),rush=smooth(.34,1.74,u)
-  const settle=smooth(1.54,4.37,u)
-  const cam=8.-6.25*(rush-settle)
-  const roll=(scene===0?.42:-.63)+.12*sin(az)+phase*.6-.59*settle
-  const pitch=(scene===0?.064:-.073)+alt+.30*phase*(1-settle)
-  const yaw=az+1.25*phase+[.02,.0,-1.11][scene]
+  const u=max(0,opening),phase=smooth(.34,1.72,u),rush=smooth(.30,1.88,u)
+  const settle=smooth(1.66,5.18,u)
+  const cam=8.35-6.75*(rush-settle)
+  const roll=(scene===0?.42:-.63)+.12*sin(az)+phase*.64-.63*settle
+  const pitch=(scene===0?.064:-.073)+alt+.35*phase*(1-settle)
+  const yaw=az+1.42*phase+[.02,.0,-1.11][scene]
   return {cam,roll,pitch,yaw,phase,off:0,tx:0,ty:0,settle}
 }
 // World coordinates for the common particle projection and radiative transfer.
@@ -930,7 +943,7 @@ function syncPreview(){ drawn=-1 }
 function initModes(){
   installOrbitDrag()
   chooseCamera();browsing=false
-  draw(performance.now());$('loading').hidden=true;frameId=requestAnimationFrame(step)
+  draw(performance.now());$('loading').hidden=true;$('intro').hidden=false;frameId=requestAnimationFrame(step)
 }
  const cluster=(()=>{
   const rand=rng(121225),inks=[3,4,1,2],colors=['#a2cfff','#c8bcff','#ffe2ae','#fff8ef']
@@ -1143,18 +1156,26 @@ function drawTree(time,fade){
 }
 function gemLights(time,fade){
   if(t<5.62||fade<=0)return
-  const peak=bell(t,5.96,.26),show=smooth(5.62,6.12,t)*fade
+  const peak=bell(t,5.96,.30),show=smooth(5.62,6.12,t)*fade,topLit=seen.has(0)
   if(layerRender)projectGem(gems[0],time)
-  aura(c,gems[0].x,gems[0].y,45+peak*50,50+peak*56,'#fcd1dd',show*(.18+.2*peak))
-  star(gems[0].x,gems[0].y,13+4*peak+1.5*sin(time*1.35),show*.84,seen.has(0)?3:1)
+  aura(c,gems[0].x,gems[0].y,54+peak*68,58+peak*74,topLit?'#ffd699':'#fcd1dd',show*(topLit?.26:.21+.26*peak))
+  star(gems[0].x,gems[0].y,13.5+4.5*peak+(topLit?.7:1.8)*sin(time*1.35),show*(topLit?.92:.86),topLit?3:1)
   for(let i=1;i<7;i++){
     const g=gems[i]
     g.x=225+(26+i*16)*sin(angle+i*2.63+.28)
     g.y=TOP+26+62*i+3*sin(1.5*time+i)
     if(layerRender)projectGem(g,time)
-    const k=fade*smooth(5.68+i*.11,6.2+i*.11,t),pulse=.5+.5*cos(time*1.9-i*.72)
-    const lit=seen.has(i)
-    if(k>0)star(g.x,g.y,(lit?4.5:6.9+1.9*pulse)+3*bell(time-g.age,.19,.11),k*(lit?.42:.59+.23*pulse),lit?3:1,.09)
+    const k=fade*smooth(5.68+i*.11,6.2+i*.11,t),pulse=.5+.5*cos(time*2.1-i*.75)
+    const lit=seen.has(i),pop=3.2*bell(time-g.age,.22,.12)
+    if(k>0){
+      if(lit){
+        aura(c,g.x,g.y,21+pop*2,21+pop*2,'#ffd490',k*.22)
+        star(g.x,g.y,6.4+pop,k*.84,3,.07)
+      }else{
+        aura(c,g.x,g.y,20+10*pulse,20+10*pulse,'#ffe8c2',k*(.11+.14*pulse))
+        star(g.x,g.y,7.4+2.3*pulse+pop,k*(.62+.30*pulse),1,.09)
+      }
+    }
   }
 }
 // Camera, gas and foreground parallax. The clouds are seeded light fields generated once in small slices.
@@ -1507,7 +1528,7 @@ function starTone(i){
   else playSfx(1,.56,starRates[i]||1,1100)
 }
 function wakeTone(){
-  playSfx(0,.78,1,3200)
+  playSfx(0,.80,.88,4600)
 }
 function leaf(){}
 function hush(){
@@ -1527,7 +1548,7 @@ function begin(){
   if(started||browsing||performance.now()<ignoreOpen)return
   start=performance.now();last=start;elapsed=0;t=0;free=false;seen.clear();started=true
   finalAt=Infinity;hit=null;fire=-30;angle=spin=0;extraTurn=0;tapTime=-12
-  startButton.hidden=true;$('actions').hidden=false
+  startButton.hidden=true;$('intro').classList.add('gone');setTimeout(()=>{if(started)$('intro').hidden=true},800);$('actions').hidden=false
   for(const g of gems)g.age=-50;cv.tabIndex=0;cv.setAttribute('aria-label',title)
   song.volume=BGM_BASE;play();wakeTone();syncPreview();size()
 }
@@ -1538,7 +1559,7 @@ $('mute').onclick=()=>{
 }
 $('replay').onclick=()=>{
   hush();song.pause();song.currentTime=0;started=false;free=false;elapsed=0;t=-1;pressed=null
-  cv.tabIndex=-1;$('actions').hidden=true;document.title='星河';cv.setAttribute('aria-label','圣诞树');startButton.hidden=false;speak('');angle=extraTurn=spin=0;last=0;syncPreview();size()
+  cv.tabIndex=-1;$('actions').hidden=true;document.title='星河';cv.setAttribute('aria-label','圣诞树');startButton.hidden=false;$('intro').hidden=false;$('intro').classList.remove('gone');speak('');angle=extraTurn=spin=0;last=0;syncPreview();size()
 }
 const tracks=[
  ['一起去火星吧','','','','#d968523e'],
@@ -1731,9 +1752,7 @@ function draw(stamp){
   last=stamp;now+=dt
   if(started){
     elapsed+=dt
-    let curr=song.currentTime
-    if(t<10&&curr>.025&&abs(curr-elapsed)<1.2)elapsed=curr
-    t=elapsed
+    t=elapsed<OPEN_END*OPEN_SLOW ? elapsed/OPEN_SLOW : elapsed-OPEN_END*(OPEN_SLOW-1)
     free=t>=goTime
     if(!deck.open&&!pressed&&!reduce){extraTurn+=.235*min(dt,max(0,t-5.88))+spin*(1-exp(-dt*3.1))/3.1;spin*=exp(-dt*3.1)}
     angle=extraTurn
@@ -1751,7 +1770,7 @@ function draw(stamp){
   else{
     const time=t
     if(reduce){t=8;free=true}
-    scaleP=1.5-.61*smooth(.25,.7,t)*(1-smooth(2.4,5.8,t))
+    scaleP=1.5-.74*smooth(.25,.76,t)*(1-smooth(2.2,5.88,t))
     originY=411-360/scaleP
     if(!layerRender){buf.fill(0);sea(reduce?0:elapsed,fade)}
     if(!reduce)object(now,t)
