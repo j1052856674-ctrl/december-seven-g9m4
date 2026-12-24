@@ -440,8 +440,8 @@ void main(){
     gain*=1.-.77*smoothstep(.25,.8,t)*(1.-smoothstep(1.9,4.95,t));
   }else{
     float tier=min(6.,floor(7.*u));
-    float begin=2.05+tier*.43+.28*fract(a*6.378);
-    end=3.15+tier*.41+.34*fract(a*4.476);
+    float begin=2.22+tier*.41+.26*fract(a*6.378);
+    end=3.32+tier*.39+.32*fract(a*4.476);
     join=smoothstep(begin,end,t);
     if(strand){
       float h=smoothstep(2.,5.83,t);
@@ -483,17 +483,17 @@ void main(){
     if(!strand&&join<1.){
       float v=curve.y;
       float h1=fract(a*17.31+v*3.71),h2=fract(a*43.17+v*11.3),h3=fract(a*71.93+u*19.7);
-      float age2=max(0.,age-.11*h1);
-      float blast=1.-exp(-age2*2.25);
-      float drift=age2*.14;
+      float age2=max(0.,age-.07*h1);
+      float blast=1.-exp(-age2*4.35);
+      float drift=age2*.045;
       float ang=h2*6.2831853;
       float zDir=(h3*2.-1.);
       float xyRad=sqrt(max(.04,1.-zDir*zDir));
-      float speed=(78.+435.*pow(v,.68))*(.52+.78*h1);
-      float dist=speed*(blast+.09*drift);
-      float persp=1./max(.42,1.-zDir*blast*.46);
+      float speed=(96.+475.*pow(v,.65))*(.54+.78*h1);
+      float dist=speed*(blast+drift);
+      float persp=1./max(.38,1.-zDir*blast*.50);
       vec2 bpos=vec2(swirl.x,swirl.y)+vec2(cos(ang),sin(ang)*1.08)*xyRad*dist*persp;
-      bpos+=vec2(sin(elapsed*.7+a*6.),cos(elapsed*.6+a*9.))*8.*blast*(1.-join);
+      bpos+=vec2(sin(elapsed*.55+a*6.),cos(elapsed*.48+a*9.))*6.*blast*(1.-join);
       float ease=join*join*(3.-2.*join);
       vec2 arc=vec2(-sin(ang),cos(ang))*26.*sin(ease*3.14159)*(h3-.5);
       xy=mix(bpos,xy,ease)+arc;
@@ -1331,8 +1331,21 @@ function supernova(){
         const hero=p.seed>.85
         const w=(1.8+p.k*6.8+2*p.seed)*(hero?1.35:1)
         const tw=.72+.28*sin(elapsed*(hero?4.6:3.2)+p.a*5)
-        g.globalAlpha=min(1,moteEnv*(hero?.62+.34*p.seed:.18+.52*p.seed)*tw)
+        g.globalAlpha=min(1,moteEnv*(hero?.68+.32*p.seed:.19+.54*p.seed)*tw)
         g.drawImage(dots[hero?0:i%5],px-w*.5,py-w*.5,w,w)
+      }
+    }
+    // Foreground soft out-of-focus bokeh stardust gliding past the lens during zero-G hover
+    const bokehEnv=smooth(.04,.22,a)*(1-smooth(1.75,3.85,a))
+    if(bokehEnv>.005){
+      for(let i=0;i<26;i++){
+        const p=fxSpace.motes[i*7%220],sa=max(0,a-.04*(i%5))
+        const glide=1-exp(-sa*2.8)+sa*.18
+        const dist=(85+p.r*295)*glide
+        const bx=225+cos(p.a+.35)*dist,by=407+sin(p.a+.35)*dist*1.12
+        const br=12+26*p.seed*(.65+.55*glide)
+        const col=i%3===0?'#ffe5bd':(i%3===1?'#a8ccff':'#f2d5e8')
+        aura(g,bx,by,br,br,col,bokehEnv*(.065+.095*p.seed))
       }
     }
   }
@@ -1348,7 +1361,7 @@ function assemble(time,fade){
     const f=dustFlight[j],age=clock-f.lag*.75,p=forest[j]
     if(age<=0||(t<f.begin&&f.size<tier*.15))continue
     const u=p[0],z=p[1]*st+p[2]*ct,tx=225+p[1]*ct-p[2]*st,ty=BOTTOM-419*u+z*.108
-    const b0=2.05+min(6,floor(7*u))*.43+.28*f.d,e0=3.15+min(6,floor(7*u))*.41+.34*f.h
+    const b0=2.22+min(6,floor(7*u))*.41+.26*f.d,e0=3.32+min(6,floor(7*u))*.39+.32*f.h
     const join=smooth(b0,e0,t)
     let glow=0
     if(join>0){
@@ -1361,11 +1374,11 @@ function assemble(time,fade){
       if(j%8===0)mist(tx+sin(p[3])*4,655+(644-ty)*.135,1,p[6],glow*.28)
       continue
     }
-    const blast=1-exp(-age*2.25)
+    const blast=1-exp(-age*4.35)
     const zDir=f.h*2-1,xyRad=sqrt(max(.04,1-zDir*zDir))
-    const speed=(82+420*Math.pow(f.v,.68))*(.54+.76*f.d)
-    const persp=1/max(.45,1-zDir*blast*.42)
-    const dist=speed*(blast+.012*age)
+    const speed=(98+465*Math.pow(f.v,.65))*(.54+.78*f.d)
+    const persp=1/max(.40,1-zDir*blast*.48)
+    const dist=speed*(blast+.045*age)
     const bx=225+cos(f.a)*xyRad*dist*persp+sin(time*.7+p[3])*6*blast*(1-join)
     const by=407+sin(f.a)*xyRad*dist*1.06*persp+cos(time*.6+p[3])*6*blast*(1-join)
     const arcX=-sin(f.a)*24*sin(PI*join)*(f.h-.5),arcY=cos(f.a)*24*sin(PI*join)*(f.h-.5)
@@ -1887,7 +1900,7 @@ function draw(stamp){
   else{
     const time=t
     if(reduce){t=8;free=true}
-    scaleP=1.5-.74*smooth(.25,.76,t)*(1-smooth(2.2,5.88,t))
+    scaleP=1.5+.12*smooth(0,.48,t)*(1-smooth(.48,.74,t))-.78*smooth(.48,.96,t)*(1-smooth(2.35,5.88,t))
     originY=411-360/scaleP
     if(!layerRender){buf.fill(0);sea(reduce?0:elapsed,fade)}
     if(!reduce)object(now,t)
