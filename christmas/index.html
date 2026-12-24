@@ -121,7 +121,8 @@ function meta(){
   const q=new URLSearchParams((location.hash||location.search).slice(1))
   let pair=['','']
   try{
-    if(q.get('v')){const b=q.get('v').replace(/-/g,'+').replace(/_/g,'/')
+    const raw=q.get('v')||(q.has('to')?'':'6YOR55-l5oGpfOmDkeWwj-WnkA')
+    if(raw){const b=raw.replace(/-/g,'+').replace(/_/g,'/')
       pair=new TextDecoder().decode(Uint8Array.from(atob(b),ch=>ch.charCodeAt(0))).split('|')}
     else if(q.has('to'))pair=[q.get('to'),q.get('call')||'']
   }catch{}
