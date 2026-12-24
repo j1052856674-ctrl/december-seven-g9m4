@@ -1864,30 +1864,35 @@ function drawForYouStars(time,dt){
     c.restore()
     return
   }
-  // On tap: veil fades seamlessly while all 780 particles pull slightly inward then burst into the Big Bang!
+  // On tap: lock veil and particles to the exact same scale-around-core transform and dissolve veil before blast (zero double-vision!)
   if(t>=0&&t<2.15&&!reduce){
     c.save()
     c.globalCompositeOperation='lighter'
-    const veilOut=(1-smooth(0,.62,t))*.27
+    const pull=smooth(0,.52,t),sc=1-pull*.26
+    const blast=t>.52?(1-exp(-(t-.52)*2.8)):0
+    const veilBase=smooth(.72,2.45,introClock)*.27
+    const veilOut=veilBase*(1-smooth(0,.28,t))
     if(veilOut>.004){
       c.save()
+      c.translate(225,407);c.scale(sc,sc);c.translate(-225,-407)
       c.font='normal 44.6px WinterEN,Georgia,serif'
       c.textAlign='center';c.textBaseline='middle'
-      c.shadowColor='rgba(246,208,148,.45)';c.shadowBlur=12
+      c.shadowColor='rgba(246,208,148,.45)';c.shadowBlur=10
       c.fillStyle='#f6e4c4'
       c.globalAlpha=veilOut
       c.fillText('For You',225,564)
       c.restore()
     }
-    const pull=smooth(0,.52,t)
-    const blast=t>.52?(1-exp(-(t-.52)*2.4)):0
-    const fadeOut=1-smooth(.68,2.1,t)
+    const fadeOut=1-smooth(.56,1.85,t)
+    const allVis=smooth(0,.55,introClock)
     for(let i=0;i<forYouPts.length;i++){
       const p=forYouPts[i]
-      const px=mix(p.tx,225,pull*.32)+p.bangX*blast
-      const py=mix(p.ty,407,pull*.32)+p.bangY*blast
-      const s=p.sz*(1+.35*blast)
-      c.globalAlpha=min(1,p.a*fadeOut*(.72+.28*sin(time*4+p.tw)))
+      const k=clamp((introClock-p.delay)/p.dur),ease=1-Math.pow(1-k,3)
+      const x0=mix(p.sx,p.tx,ease),y0=mix(p.sy,p.ty,ease)
+      const px=225+(x0-225)*sc+p.bangX*blast
+      const py=407+(y0-407)*sc+p.bangY*blast
+      const s=p.sz*(1+.30*blast)
+      c.globalAlpha=min(1,allVis*p.a*fadeOut*(.72+.28*sin(time*4+p.tw)))
       c.drawImage(dots[p.col],px-s,py-s,s*2,s*2)
     }
     c.restore()
