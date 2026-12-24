@@ -1173,8 +1173,13 @@ function gemLights(time,fade){
   if(t<5.62||fade<=0)return
   const peak=bell(t,5.96,.34),show=smooth(5.76,6.18,t)*fade,topLit=seen.has(0)
   if(layerRender)projectGem(gems[0],time)
-  aura(c,gems[0].x,gems[0].y,54+peak*68,58+peak*74,topLit?'#ffd699':'#fcd1dd',show*(topLit?.26:.21+.26*peak))
-  star(gems[0].x,gems[0].y,13.5+4.5*peak+(topLit?.7:1.8)*sin(time*1.35),show*(topLit?.92:.86),topLit?3:1)
+  if(topLit){
+    aura(c,gems[0].x,gems[0].y,32,34,'#ffd699',show*.12)
+    star(gems[0].x,gems[0].y,9.2,show*.52,3)
+  }else{
+    aura(c,gems[0].x,gems[0].y,54+peak*68,58+peak*74,'#fcd1dd',show*(.22+.26*peak+.07*sin(time*1.9)))
+    star(gems[0].x,gems[0].y,13.5+4.5*peak+2.0*sin(time*1.55),show*.88,1)
+  }
   for(let i=1;i<7;i++){
     const g=gems[i]
     g.x=225+(26+i*16)*sin(angle+i*2.63+.28)
@@ -1184,11 +1189,10 @@ function gemLights(time,fade){
     const lit=seen.has(i),pop=3.2*bell(time-g.age,.22,.12)
     if(k>0){
       if(lit){
-        aura(c,g.x,g.y,21+pop*2,21+pop*2,'#ffd490',k*.22)
-        star(g.x,g.y,6.4+pop,k*.84,3,.07)
+        star(g.x,g.y,2.8+pop,k*.24,3,.07)
       }else{
-        aura(c,g.x,g.y,20+10*pulse,20+10*pulse,'#ffe8c2',k*(.11+.14*pulse))
-        star(g.x,g.y,7.4+2.3*pulse+pop,k*(.62+.30*pulse),1,.09)
+        aura(c,g.x,g.y,20+10*pulse,20+10*pulse,'#ffe8c2',k*(.12+.15*pulse))
+        star(g.x,g.y,7.6+2.4*pulse+pop,k*(.66+.30*pulse),1,.09)
       }
     }
   }
