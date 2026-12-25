@@ -11,6 +11,10 @@
 @font-face{font-family:WinterZH;src:url(assets/zh.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Hand;src:url(assets/hand.woff2) format('woff2');font-display:swap}
 @font-face{font-family:WinterEN;src:url(../fonts/great-vibes.woff2) format('woff2');font-display:swap}
+@font-face{font-family:LtWenKai;src:url(assets/lt-wenkai.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:LtSerif;src:url(assets/lt-serif4.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:LtSerif;src:url(assets/lt-serif6.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:LtCormorant;src:url(assets/lt-cormorant.woff2) format('woff2');font-style:italic;font-weight:400;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body,html{background:#030c18;margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;color:#ffedc6}
 main{position:fixed;inset:0;isolation:isolate}
@@ -81,6 +85,104 @@ button:focus-visible,canvas:focus-visible{outline:1px solid #ffeaca;outline-offs
 @media(prefers-reduced-motion:reduce){#deck *,#deck[open] #sheet,#deck[open]::backdrop{animation:none!important;transition:none!important}}
 #turn{text-align:center;overflow:visible}#turn:focus:not(:focus-visible){outline:none}
 #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#030c18;color:rgba(246,228,196,.62);font:13px/1.4 WinterZH,system-ui,sans-serif;letter-spacing:.18em;z-index:20}#loading .ld-dot{width:8px;height:8px;border-radius:50%;background:#ffe6b8;box-shadow:0 0 18px 4px rgba(255,222,164,.55);animation:ldp 1.6s ease-in-out infinite}@keyframes ldp{0%,100%{opacity:.32;transform:scale(.85)}50%{opacity:1;transform:scale(1.18)}}
+
+#letter-dock{position:fixed;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px));transform:translateX(-50%) translateY(8px);z-index:6;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:104px;min-height:48px;padding:6px 16px;
+  background:none;border:0;color:#d8c49e;
+  opacity:0;pointer-events:none;transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+#letter-dock.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+#letter-dock:active{transform:translateX(-50%) scale(.95)}
+#letter-dock svg{width:25px;height:18px;flex:none;overflow:visible;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55));transition:transform .3s ease}
+#letter-dock:hover svg{transform:translateY(-1px)}
+#letter-dock .env-label{font:400 11.5px/1 LtSerif,"Songti SC","STSong",serif;letter-spacing:.24em;padding-left:.24em;color:rgba(243,236,224,.78);
+  text-shadow:0 2px 10px rgba(3,8,20,.88);transition:color .25s ease}
+#letter-dock:hover .env-label{color:#fff6e6}
+#letter-dock.read .env-seal{opacity:.68}
+
+#letter-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden;
+  background:transparent;color:#f3ece0;touch-action:manipulation;isolation:isolate}
+#letter-dialog::backdrop{background:rgba(2,5,15,.78);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:dusk .34s both}
+#letter-dialog[open]{display:grid;place-items:center}
+#letter-dialog.leaving::backdrop{animation:dimout .24s both}
+#letter-dialog.leaving{animation:dimout .24s both}
+#letter-wrap{width:min(82vw,336px);position:relative;transform:translate(-10px,-10px)}
+#letter-dialog[open] #letter-wrap{animation:letterIn .46s cubic-bezier(.18,.82,.2,1) both}
+#letter-dialog.leaving #letter-wrap{animation:letterOut .22s ease-in both}
+@keyframes letterIn{from{opacity:0;transform:translate(-10px,22px) scale(.96)}to{opacity:1;transform:translate(-10px,-10px) scale(1)}}
+@keyframes letterOut{from{opacity:1;transform:translate(-10px,-10px) scale(1)}to{opacity:0;transform:translate(-10px,14px) scale(.97)}}
+
+#side-mark{position:absolute;right:-26px;top:66px;width:27px;padding:12px 0;border-radius:0 7px 7px 0;z-index:2;
+  background:#19223a;border:1px solid rgba(196,172,128,.44);border-left:0;color:#dfd0b2;
+  box-shadow:6px 6px 18px rgba(0,0,0,.44);
+  writing-mode:vertical-rl;text-orientation:upright;font:400 11px/1 LtSerif,"Songti SC",serif;letter-spacing:.24em;
+  display:flex;align-items:center;justify-content:center;gap:5px;transition:transform .24s ease,background .24s ease,color .24s ease,border-color .24s ease}
+#side-mark .mark-dot{font-size:9px;color:#f3d59c;text-shadow:0 0 8px rgba(243,213,156,.65);transition:opacity .3s ease}
+#side-mark.all-acc .mark-dot{opacity:.35;text-shadow:none}
+#side-mark:hover{transform:translateX(2px);color:#fff4dc}
+#side-mark.active{background:#243050;color:#fff6e6;border-color:rgba(226,200,150,.72)}
+
+#letter-card{position:relative;max-height:min(76dvh,560px);overflow-y:auto;scrollbar-width:none;padding:28px 26px 24px;border-radius:14px;
+  border:1px solid rgba(196,172,128,.28);
+  background:radial-gradient(ellipse 80% 44% at 85% 0%,#222340 0%,transparent 65%),#11172b;
+  box-shadow:0 24px 62px rgba(0,0,0,.64);text-align:left;touch-action:pan-y}
+#letter-card::-webkit-scrollbar{display:none}
+#letter-stage{transition:opacity .24s ease,transform .24s ease}
+#letter-stage.turn-out{opacity:0;transform:translateX(-10px)}
+#letter-stage.turn-out-r{opacity:0;transform:translateX(10px)}
+
+.lt-en{font:italic 21px/1 LtCormorant,Georgia,serif;color:#d9c6a4;letter-spacing:.03em}
+.lt-date{font:400 12px/1 LtWenKai,LtSerif,serif;letter-spacing:.14em;color:rgba(243,236,224,.5);margin-top:8px}
+.lt-body{margin-top:34px;min-height:196px;font:400 18.5px/1.92 LtWenKai,"Kaiti SC","STKaiti",serif;letter-spacing:.04em;color:#f3ece0}
+.lt-body p{margin:0}
+.lt-confess{margin-top:26px!important;font:400 20px/1.76 LtWenKai,"Kaiti SC","STKaiti",serif;letter-spacing:.06em;color:#faf3e6}
+
+.lt-attach{margin-top:26px;position:relative;display:block;width:100%;text-align:left;padding:18px 18px 16px;border-radius:8px;
+  background:#1b233a;border:0;border-left:2px solid rgba(196,172,128,.62);color:#f3ece0;
+  box-shadow:0 10px 24px rgba(0,0,0,.38);overflow:hidden;transition:background .28s ease,border-color .28s ease,transform .2s ease}
+.lt-attach:active{transform:scale(.99)}
+.lt-attach.acc,.lt-attach.done{background:#222c47;border-left-color:#e5cda0}
+.p-kicker{font:400 11px/1 LtSerif,"Songti SC",serif;letter-spacing:.2em;color:rgba(205,180,136,.84)}
+.p-title{margin-top:8px;font:600 21px/1.35 LtSerif,"Songti SC",serif;letter-spacing:.08em;color:#f8f2e6}
+.p-sub{margin-top:7px;font:400 13.8px/1.6 LtWenKai,"Kaiti SC",serif;letter-spacing:.01em;color:rgba(243,236,224,.78)}
+.p-foot{margin-top:12px;display:flex;align-items:center;justify-content:space-between;font:400 12px/1.2 LtSerif,"Songti SC",serif;letter-spacing:.16em;color:rgba(205,180,136,.85)}
+.corner-star{font-size:13px;opacity:.34;color:#f2d8a8;transition:opacity .3s ease,text-shadow .3s ease}
+.lt-attach.acc .corner-star,.lt-attach.done .corner-star{opacity:1;text-shadow:0 0 10px rgba(242,216,168,.55)}
+
+.vc-postmark{position:absolute;top:12px;right:14px;width:52px;height:52px;border-radius:50%;transform:rotate(13deg);pointer-events:none;
+  border:1px solid rgba(229,205,160,.62);color:rgba(245,226,188,.86);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.vc-postmark b{font:400 10px/1 LtSerif,serif;letter-spacing:.1em}
+.vc-postmark i{font:400 8.5px/1 Georgia,serif;letter-spacing:.05em;opacity:.85}
+
+.book-nav{margin-top:24px;padding-top:14px;border-top:1px solid rgba(196,172,128,.16);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;font:400 12px/1.2 LtSerif,"Songti SC",serif;letter-spacing:.12em}
+.nav-btn{background:none;color:rgba(243,236,224,.72);padding:4px 2px;font:inherit;letter-spacing:.12em;transition:color .2s}
+.nav-btn:hover{color:#fff}
+.nav-btn.off{visibility:hidden;pointer-events:none}
+.nav-date{background:none;color:rgba(243,236,224,.64);padding:4px 6px;font:inherit;letter-spacing:.14em;transition:color .2s}
+.nav-date:hover{color:#fff6e6}
+
+.pbook-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px}
+.pbook-title{font:400 13px/1 LtSerif,"Songti SC",serif;letter-spacing:.2em;color:rgba(243,236,224,.68)}
+.pbook-back{background:none;color:rgba(205,180,136,.84);font:400 12px/1 LtSerif,"Songti SC",serif;letter-spacing:.12em;padding:4px 0}
+.pbook-back:hover{color:#fff6e6}
+.pbook-stage{min-height:220px;display:flex;flex-direction:column;justify-content:center}
+.pbook-stage .lt-attach{margin-top:0;padding:22px 22px 18px}
+.pbook-stage .p-title{font-size:23px}
+.pbook-note{margin-top:18px;text-align:center;font:400 12px/1.6 LtWenKai,serif;letter-spacing:.12em;color:rgba(243,236,224,.42)}
+
+.dir-list{display:flex;flex-direction:column;gap:4px;margin-top:6px;min-height:210px}
+.dir-year{font:400 11px/1 Georgia,serif;letter-spacing:.2em;color:rgba(205,180,136,.62);margin:10px 0 4px}
+.dir-item{background:none;text-align:left;color:#f3ece0;padding:10px 0;border-bottom:1px solid rgba(196,172,128,.14);
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.dir-item span{font:400 15px/1.4 LtWenKai,serif;letter-spacing:.04em;opacity:.92}
+.dir-item small{font:400 11.5px/1 LtSerif,serif;letter-spacing:.1em;opacity:.54;flex:none}
+.dir-item.cur span{color:#fff4dc}
+
+#letter-close{position:absolute;display:grid;place-items:center;left:calc(50% - 23px);top:calc(100% + 12px);width:46px;height:46px;background:none;border-radius:50%}
+#letter-close svg{stroke:#e8dcca;stroke-width:1.1;fill:none;width:32px;height:32px}
+#letter-close:hover svg,#letter-close:focus-visible svg{stroke:#fff}
+@media(max-height:680px){#letter-card{padding:22px 22px 20px}.lt-body{margin-top:22px;font-size:17px;line-height:1.78}.lt-confess{font-size:18.5px;margin-top:16px!important}.lt-attach{margin-top:20px;padding:15px 18px 14px}}
 </style>
 </head>
 <body>
@@ -93,6 +195,7 @@ button:focus-visible,canvas:focus-visible{outline:1px solid #ffeaca;outline-offs
 <button id="mute" aria-label="音乐和音效开关" title="音乐和音效开关" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4Z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.8a9 9 0 0 1 0 12.4"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
 </div>
 <div id="words" role="status" aria-live="polite"></div>
+<button type="button" id="letter-dock" aria-label="打开给你的信"><svg viewBox="0 0 24 17" aria-hidden="true"><rect x="1" y="1" width="22" height="15" rx="2" fill="none" stroke="#c4ac80" stroke-width="1.15"/><path d="M1.5 2 12 9.5 22.5 2" fill="none" stroke="#c4ac80" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/><path class="env-seal" d="M12 6.5 13 8.8 15.3 9.8 13 10.8 12 13.1 11 10.8 8.7 9.8 11 8.8Z" fill="#efd8ac"/></svg><span class="env-label">给你的信</span></button>
 <audio id="song" loop preload="none" playsinline webkit-playsinline src="assets/bgm.mp3"></audio>
 </main>
 <div id="loading" aria-label="载入中"><span class="ld-dot"></span><span>星河载入中…</span></div>
@@ -103,6 +206,13 @@ button:focus-visible,canvas:focus-visible{outline:1px solid #ffeaca;outline-offs
       <span class="back" aria-hidden="true"><span class="count"></span><span id="record" class="art"></span><span class="songmeta"></span><span class="note"></span><span class="tip">翻回歌词</span></span>
     </button>
     <button type="button" id="fold" aria-label="收起卡片"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" stroke-opacity=".45"/><path d="M11 11l10 10m0-10L11 21"/></svg></button>
+  </div>
+</dialog>
+<dialog id="letter-dialog" aria-label="给你的信">
+  <div id="letter-wrap">
+    <button type="button" id="side-mark" aria-label="打开约定簿"><span class="mark-dot" aria-hidden="true">✦</span>约定簿</button>
+    <div id="letter-card"><div id="letter-stage"></div></div>
+    <button type="button" id="letter-close" aria-label="收起信件"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" stroke-opacity=".45"/><path d="M11 11l10 10m0-10L11 21"/></svg></button>
   </div>
 </dialog>
 <script>
@@ -133,7 +243,7 @@ function meta(){
 }
 meta();addEventListener('hashchange',meta)
 document.fonts.load('26px WinterZH',title+ending).catch(()=>{})
-document.fonts.load('27px Hand',ending).catch(()=>{})
+document.fonts.load('27px Hand',ending+'安全降落一切顺利陪你毕业喜欢').catch(()=>{})
 document.fonts.load('30px WinterEN','Merry Christmas').catch(()=>{})
 let W,H,S,D,ox,oy,worldL,worldR,worldT,worldB
 function stops(g,cols){cols.forEach((k,i)=>Array.isArray(k)?g.addColorStop(...k):g.addColorStop(i/(cols.length-1),k));return g}
@@ -1623,7 +1733,7 @@ $('mute').onclick=()=>{
 }
 $('replay').onclick=()=>{
   hush();song.pause();song.currentTime=0;started=false;free=false;elapsed=0;t=-1;pressed=null
-  cv.tabIndex=-1;$('actions').hidden=true;document.title='星河';cv.setAttribute('aria-label','圣诞树');startButton.hidden=false;introClock=0;speak('');angle=extraTurn=spin=0;last=0;syncPreview();size()
+  cv.tabIndex=-1;$('actions').hidden=true;document.title='星河';cv.setAttribute('aria-label','圣诞树');startButton.hidden=false;introClock=0;speak('');angle=extraTurn=spin=0;last=0;syncLetterDock(false);syncPreview();size()
 }
 const tracks=[
  ['一起去火星吧','','','','#d968523e'],
@@ -1737,7 +1847,7 @@ function flipCard(back){
  part('back').setAttribute('aria-hidden',String(!back))
 }
 function celebrate(g){
- if(deck.open||(isFinite(finalAt)&&elapsed-finalAt<6.5))return
+ if(deck.open||letterDlg.open||(isFinite(finalAt)&&elapsed-finalAt<6.5))return
  const {x,y,i}=g,[line,name,artist,note,color]=tracks[i]
  keepBgm();starTone(i);g.age=elapsed;seen.add(i);spin=0;tapTime=-12
  if(!i)fire=elapsed
@@ -1770,6 +1880,192 @@ function foldCard(){
 let armed=false;deck.addEventListener("pointerdown",()=>armed=true,true);deck.addEventListener("click",e=>{if(e.detail&&!armed){e.preventDefault();e.stopImmediatePropagation()}armed=false},true);deck.oncancel=e=>{e.preventDefault();foldCard()}
 deck.onclick=e=>{if(e.target===deck)foldCard()}
 $('fold').onclick=foldCard
+const letterDock=$('letter-dock'),letterDlg=$('letter-dialog'),letterCard=$('letter-card'),letterStage=$('letter-stage'),sideMark=$('side-mark')
+// 长期星夜手稿数据：新增来信按倒序插到 LETTERS 头部，新增小约定追加到 PROMISES（单条与多条统一使用同一套书页 + 侧边「约定簿」书签）
+const LETTERS=[
+  {
+    id:'2026-xmas',
+    year:'2026',
+    en:'Merry Christmas',
+    date:'2026.12.25',
+    shortDate:'12 月 25 日',
+    lines:['圣诞快乐，','安全降落，一切顺利。','下次就靠得再近一点吧。'],
+    confess:()=>'我喜欢'+(name||'你')+'。',
+    promiseIds:['grad-2027']
+  }
+]
+const PROMISES=[
+  {
+    id:'grad-2027',
+    tag:'小约定',
+    title:'陪你毕业',
+    sub:'错过了一次毕业，这次想亲眼看看',
+    status:'open',
+    doneDate:''
+  }
+]
+const STORE_PREFIX='zzn_star_v2_'
+const readStore=k=>{try{return localStorage.getItem(STORE_PREFIX+k)}catch{return null}}
+const writeStore=(k,v)=>{try{localStorage.setItem(STORE_PREFIX+k,v)}catch{}}
+const pad2=n=>String(n).padStart(2,'0')
+let letterShown=false,letterArmed=false,bookView='letter',activeLetterIdx=0,activePromiseIdx=0,swipeX=null
+function syncLetterDock(show){
+  if(show===letterShown)return
+  letterShown=show
+  letterDock.classList.toggle('show',show)
+}
+function updateDockLabel(){
+  const lbl=letterDock.querySelector('.env-label')
+  const latestId=LETTERS[0]?.id||''
+  const hasRead=readStore('read_'+latestId)==='1'
+  letterDock.classList.toggle('read',hasRead)
+  if(!lbl)return
+  if(LETTERS.length>1)lbl.textContent=hasRead?'星河来信':'有新的来信'
+  else lbl.textContent='给你的信'
+}
+function escHtml(str){return String(str).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function promiseCardHtml(pr,isPrimary,extraCount){
+  const isDone=pr.status==='done'
+  const accepted=isDone||readStore('promise_'+pr.id)==='1'
+  const cls='lt-attach'+(isDone?' done':(accepted?' acc':''))
+  const footTxt=isDone?'已赴约':(accepted?'已收下':'收下')
+  const extraTxt=extraCount>0?` · 另有 ${extraCount} 张`:''
+  const stamp=isDone?`<span class="vc-postmark"><b>已赴约</b><i>${escHtml(pr.doneDate||'')}</i></span>`:''
+  const idAttr=isPrimary?' id="voucher"':''
+  const actId=isPrimary?' id="accept-voucher"':''
+  return `<button type="button" class="${cls}"${idAttr} data-promise="${escHtml(pr.id)}" aria-label="${escHtml(pr.tag)}：${escHtml(pr.title)}">`+stamp+
+    `<div class="p-kicker">${escHtml(pr.tag)}</div>`+
+    `<div class="p-title">${escHtml(pr.title)}</div>`+
+    `<div class="p-sub">${escHtml(pr.sub)}</div>`+
+    `<div class="p-foot"><span${actId}>${escHtml(footTxt+extraTxt)}</span><span class="corner-star" aria-hidden="true">✦</span></div>`+
+  `</button>`
+}
+function syncSideMark(){
+  sideMark.classList.toggle('active',bookView==='promises')
+  const hasUnreadPromise=PROMISES.some(pr=>pr.status!=='done'&&readStore('promise_'+pr.id)!=='1')
+  sideMark.classList.toggle('all-acc',!hasUnreadPromise)
+}
+function renderLetterCard(dirAnim){
+  const paint=()=>{
+    syncSideMark()
+    if(bookView==='promises'&&PROMISES.length){
+      const pr=PROMISES[activePromiseIdx]||PROMISES[0]
+      const multiP=PROMISES.length>1
+      const navHtml=multiP
+        ? `<div class="book-nav">`+
+            `<button type="button" class="nav-btn${activePromiseIdx<=0?' off':''}" data-act="pprev">‹ 上一张</button>`+
+            `<span class="nav-date" style="cursor:default">${pad2(activePromiseIdx+1)} / ${pad2(PROMISES.length)}</span>`+
+            `<button type="button" class="nav-btn${activePromiseIdx>=PROMISES.length-1?' off':''}" data-act="pnext">下一张 ›</button>`+
+          `</div>`
+        : `<div class="pbook-note">${pad2(1)} / ${pad2(1)}</div>`
+      letterStage.innerHTML=
+        `<div class="pbook-head"><span class="pbook-title">约定簿</span>`+
+        `<button type="button" class="pbook-back" data-act="to-letter">‹ 返回原信</button></div>`+
+        `<div class="pbook-stage">${promiseCardHtml(pr,true,0)}</div>`+navHtml
+      return
+    }
+    if(bookView==='dir'){
+      let lastY=''
+      const rows=LETTERS.map((it,idx)=>{
+        const yh=it.year!==lastY?`<div class="dir-year">${escHtml(it.year)}</div>`:''
+        lastY=it.year
+        return yh+`<button type="button" class="dir-item${idx===activeLetterIdx?' cur':''}" data-jump="${idx}"><span>${escHtml(it.lines[0])}</span><small>${escHtml(it.shortDate)}</small></button>`
+      }).join('')
+      letterStage.innerHTML=
+        `<div class="pbook-head"><span class="pbook-title">来信目录</span>`+
+        `<button type="button" class="pbook-back" data-act="to-letter">‹ 返回</button></div>`+
+        `<div class="dir-list">${rows}</div>`
+      return
+    }
+    const cur=LETTERS[activeLetterIdx]||LETTERS[0]
+    const confessText=typeof cur.confess==='function'?cur.confess():(cur.confess||'')
+    const headHtml=`<div class="lt-en">${escHtml(cur.en)}</div>`
+    const bodyHtml=`<div class="lt-body"><p>${cur.lines.map(escHtml).join('<br>')}</p>`+
+      (confessText?`<p class="lt-confess" id="letter-confess">${escHtml(confessText)}</p>`:'')+`</div>`
+    const navHtml=`<div class="book-nav">`+
+      `<button type="button" class="nav-btn${activeLetterIdx>=LETTERS.length-1?' off':''}" data-act="older">‹ 上一封</button>`+
+      `<button type="button" class="nav-date" data-act="dir">${escHtml(cur.date)} ▾</button>`+
+      `<button type="button" class="nav-btn${activeLetterIdx<=0?' off':''}" data-act="newer">下一封 ›</button>`+
+    `</div>`
+    letterStage.innerHTML=headHtml+bodyHtml+navHtml
+  }
+  if(!dirAnim||reduce){paint();return}
+  const cls=dirAnim>0?'turn-out':'turn-out-r'
+  letterStage.classList.add(cls)
+  setTimeout(()=>{paint();letterStage.classList.remove(cls)},130)
+}
+updateDockLabel();renderLetterCard();addEventListener('hashchange',()=>renderLetterCard())
+sideMark.addEventListener('click',()=>{
+  keepBgm()
+  bookView=bookView==='promises'?'letter':'promises'
+  renderLetterCard(1)
+})
+letterCard.addEventListener('click',e=>{
+  const act=e.target.closest('[data-act]')?.dataset.act
+  if(act){
+    keepBgm()
+    if(act==='older'&&activeLetterIdx<LETTERS.length-1){activeLetterIdx++;renderLetterCard(1);return}
+    if(act==='newer'&&activeLetterIdx>0){activeLetterIdx--;renderLetterCard(-1);return}
+    if(act==='pprev'&&activePromiseIdx>0){activePromiseIdx--;renderLetterCard(-1);return}
+    if(act==='pnext'&&activePromiseIdx<PROMISES.length-1){activePromiseIdx++;renderLetterCard(1);return}
+    if(act==='dir'){bookView='dir';renderLetterCard(1);return}
+    if(act==='to-letter'){bookView='letter';renderLetterCard(-1);return}
+    return
+  }
+  const jmp=e.target.closest('[data-jump]')
+  if(jmp){keepBgm();activeLetterIdx=Number(jmp.dataset.jump)||0;bookView='letter';renderLetterCard(-1);return}
+  const vc=e.target.closest('[data-promise]')
+  if(vc){
+    keepBgm()
+    const pid=vc.dataset.promise
+    const pr=PROMISES.find(x=>x.id===pid)
+    if(!pr||pr.status==='done'||vc.classList.contains('acc'))return
+    writeStore('promise_'+pid,'1')
+    vc.classList.add('acc')
+    syncSideMark()
+    const txtEl=vc.querySelector('.p-foot span')
+    if(txtEl)txtEl.textContent=txtEl.textContent.replace(/^收下/,'已收下')
+    playSfx(2,.50,1.06,1100)
+  }
+})
+// Touch swipe left/right inside letter card (isolated from background tree drag)
+letterCard.addEventListener('pointerdown',e=>{swipeX=e.clientX})
+letterCard.addEventListener('pointerup',e=>{
+  if(swipeX===null)return
+  const dx=e.clientX-swipeX;swipeX=null
+  if(abs(dx)<48)return
+  if(bookView==='letter'&&LETTERS.length>1){
+    if(dx<0&&activeLetterIdx<LETTERS.length-1){activeLetterIdx++;renderLetterCard(1)}
+    else if(dx>0&&activeLetterIdx>0){activeLetterIdx--;renderLetterCard(-1)}
+  }else if(bookView==='promises'&&PROMISES.length>1){
+    if(dx<0&&activePromiseIdx<PROMISES.length-1){activePromiseIdx++;renderLetterCard(1)}
+    else if(dx>0&&activePromiseIdx>0){activePromiseIdx--;renderLetterCard(-1)}
+  }
+})
+function openLetter(){
+  if(deck.open||letterDlg.open||letterDlg.classList.contains('leaving'))return
+  keepBgm();playSfx(1,.44,1.02,900)
+  if(LETTERS[0])writeStore('read_'+LETTERS[0].id,'1')
+  bookView='letter';activeLetterIdx=0;activePromiseIdx=0
+  updateDockLabel();renderLetterCard()
+  letterArmed=false
+  letterDlg.showModal()
+  syncLetterDock(false)
+}
+function closeLetter(){
+  if(!letterDlg.open||letterDlg.classList.contains('leaving'))return
+  keepBgm();letterDlg.classList.add('leaving')
+  setTimeout(()=>{letterDlg.close();letterDlg.classList.remove('leaving');syncLetterDock(started&&t>=6.8&&!deck.open&&!(isFinite(finalAt)&&elapsed-finalAt<6.5))},reduce?0:240)
+}
+letterDock.addEventListener('click',openLetter)
+letterDlg.addEventListener('pointerdown',()=>letterArmed=true,true)
+letterDlg.addEventListener('click',e=>{
+  if(e.detail&&!letterArmed){e.preventDefault();e.stopImmediatePropagation();return}
+  letterArmed=false
+  if(e.target===letterDlg)closeLetter()
+})
+letterDlg.oncancel=e=>{e.preventDefault();closeLetter()}
+$('letter-close').onclick=closeLetter
 turn.onclick=()=>{
  if(deck.classList.contains('leaving'))return
  keepBgm()
@@ -1806,7 +2102,7 @@ cv.addEventListener('pointerup',e=>{
 })
 cv.onpointercancel=()=>pressed=null
 addEventListener('keydown',e=>{
-  if(deck.open||browsing||e.repeat||e.target.tagName==='BUTTON'||!['Enter',' '].includes(e.key))return
+  if(deck.open||letterDlg.open||browsing||e.repeat||e.target.tagName==='BUTTON'||!['Enter',' '].includes(e.key))return
   e.preventDefault()
   if(!started)begin()
   else if(free)celebrate(gems.find(g=>!seen.has(g.i))||gems[0])
@@ -2056,7 +2352,7 @@ function draw(stamp){
     elapsed+=dt
     t=elapsed<OPEN_END*OPEN_SLOW ? elapsed/OPEN_SLOW : elapsed-OPEN_END*(OPEN_SLOW-1)
     free=t>=goTime
-    if(!deck.open&&!pressed&&!reduce){extraTurn+=.235*min(dt,max(0,t-5.88))+spin*(1-exp(-dt*3.1))/3.1;spin*=exp(-dt*3.1)}
+    if(!deck.open&&!letterDlg.open&&!pressed&&!reduce){extraTurn+=.235*min(dt,max(0,t-5.88))+spin*(1-exp(-dt*3.1))/3.1;spin*=exp(-dt*3.1)}
     angle=extraTurn
   }
   c.save()
@@ -2095,6 +2391,7 @@ function draw(stamp){
     lines()
   }
   c.restore()
+  syncLetterDock(started&&t>=6.8&&closing<.04&&!deck.open&&!letterDlg.open)
 }
 let frameId
 function step(stamp){
